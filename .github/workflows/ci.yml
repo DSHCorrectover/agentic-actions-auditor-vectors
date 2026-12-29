@@ -43,7 +43,7 @@ jobs:
               if not Path("vectors") / f"vector-{letter}-{kind}.yml"
           ]
           assert not missing, f"missing vectors: {missing}"
-          for required in ("detector.py", "run_tests.py", "README.md", "ci.yml"):
+          for required in ("detector.py", "run_tests.py", "README.md", ".github/workflows/ci.yml"):
               assert Path(required).is_file(), f"missing file: {required}"
           print("artifact inventory OK: 18 vectors + 4 required files")
           PY
