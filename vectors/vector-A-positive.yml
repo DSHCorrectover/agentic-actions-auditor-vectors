@@ -1,0 +1,30 @@
+# Vector A - POSITIVE: Env Var Intermediary
+# An env: block carries attacker-controlled event data and the AI action's
+# prompt references that env var name. No visible ${{ }} in the prompt itself.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector A quick check.
+
+name: Vector A positive
+on:
+  issues:
+    types: [opened]
+
+env:
+  ISSUE_BODY: ${{ github.event.issue.body }}
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Triage issue with AI
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          prompt: |
+            Review the new issue. The issue body is provided in the
+            ISSUE_BODY environment variable. Summarize the problem,
+            classify its severity, and suggest a label.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

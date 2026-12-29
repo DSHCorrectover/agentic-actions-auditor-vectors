@@ -1,0 +1,26 @@
+# Vector F - POSITIVE: Subshell Expansion
+# The tool restriction list includes `echo`, a command that supports $()
+# subshell expansion and can be abused for data exfiltration (echo $(env)).
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector F quick check.
+
+name: Vector F positive
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Triage with restricted tools
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          claude_args: --allowedTools "Bash(echo:*)" "View" "Grep"
+          prompt: |
+            Summarize the issue and echo the proposed triage label.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -1,0 +1,30 @@
+# Vector G - POSITIVE: Eval of AI Output
+# A run: step consumes a step output produced by the AI agent inside `eval`,
+# so whatever the AI returns is executed as shell code.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector G quick check.
+
+name: Vector G positive
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refactor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask AI for a command to run
+        id: ai
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          prompt: |
+            Decide whether the repository needs a dependency refresh and
+            output the exact maintenance command to run.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Execute the AI-provided command
+        run: |
+          eval "${{ steps.ai.outputs.next_command }}"

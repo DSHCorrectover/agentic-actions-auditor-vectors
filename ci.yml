@@ -1,0 +1,49 @@
+name: regression-tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  detector-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check pyyaml
+
+      - name: Run detector self-test
+        run: |
+          set -euo pipefail
+          python3 run_tests.py
+
+      - name: Verify artifact inventory
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          letters = "ABCDEFGHI"
+          missing = [
+              f"vector-{letter}-{kind}.yml"
+              for letter in letters
+              for kind in ("positive", "negative")
+              if not Path("vectors") / f"vector-{letter}-{kind}.yml"
+          ]
+          assert not missing, f"missing vectors: {missing}"
+          for required in ("detector.py", "run_tests.py", "README.md", "ci.yml"):
+              assert Path(required).is_file(), f"missing file: {required}"
+          print("artifact inventory OK: 18 vectors + 4 required files")
+          PY

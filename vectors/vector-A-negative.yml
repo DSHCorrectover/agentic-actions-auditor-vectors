@@ -1,0 +1,29 @@
+# Vector A - NEGATIVE: clean counterpart of vector-a-positive.yml
+# The env var carries only non-attacker-controlled context (github.repository),
+# so the prompt never receives attacker-controlled event data.
+
+name: Vector A negative
+on:
+  issues:
+    types: [opened]
+
+env:
+  REPO_NAME: ${{ github.repository }}
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Triage issue with AI
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          prompt: |
+            Summarize the triage checklist for this repository.
+            The target repository name is in the REPO_NAME environment
+            variable. Do not read any issue content.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

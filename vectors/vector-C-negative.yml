@@ -1,0 +1,28 @@
+# Vector C - NEGATIVE: clean counterpart of vector-c-positive.yml
+# The prompt performs no runtime data fetch; it contains no gh issue view,
+# gh pr view, or gh api command. It only asks for a generic codebase review.
+
+name: Vector C negative
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  respond:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Respond to comment with AI
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          prompt: |
+            Review the current codebase for outdated documentation
+            comments and post a short maintenance report. Do not fetch
+            any external data.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

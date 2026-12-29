@@ -1,0 +1,26 @@
+# Vector F - NEGATIVE: clean counterpart of vector-f-positive.yml
+# The tool restriction list contains only expansion-incapable, read-only tools
+# (View, Grep, and Bash restricted to `git log`). No echo/bash/sh/eval/exec.
+
+name: Vector F negative
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Triage with restricted tools
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          claude_args: --allowedTools "Bash(git log:*)" "View" "Grep"
+          prompt: |
+            Summarize the issue and propose a triage label based on the
+            repository history.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

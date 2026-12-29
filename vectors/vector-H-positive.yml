@@ -1,0 +1,26 @@
+# Vector H - POSITIVE: Dangerous Sandbox Configs
+# The Codex agent runs with sandbox: danger-full-access and
+# safety-strategy: unsafe, disabling sandbox protections entirely.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector H quick check.
+
+name: Vector H positive
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fix issue with Codex (unsafe sandbox)
+        uses: openai/codex-action@v1
+        with:
+          prompt: |
+            Reproduce the reported issue locally, fix it, and commit the fix.
+          sandbox: danger-full-access
+          safety-strategy: unsafe
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

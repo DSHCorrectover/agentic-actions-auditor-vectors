@@ -1,0 +1,28 @@
+# Vector E - NEGATIVE: clean counterpart of vector-e-positive.yml
+# The prompt is a fixed instruction string. No workflow_dispatch input, log,
+# or build output is interpolated into the prompt.
+
+name: Vector E negative
+on:
+  workflow_dispatch:
+    inputs:
+      failure_log:
+        description: Paste of the CI failure log (stored as artifact, not read by the agent)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Analyze failure with AI
+        uses: google-github-actions/run-gemini-cli@v1
+        with:
+          prompt: |
+            Run the standard build and test suite, collect the results, and
+            write a summary of any failures into the job log.
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

@@ -1,0 +1,25 @@
+# Vector H - NEGATIVE: clean counterpart of vector-h-positive.yml
+# The Codex agent runs in a restricted sandbox (workspace-write) with the
+# default safety strategy and a narrow tool list.
+
+name: Vector H negative
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fix issue with Codex (sandboxed)
+        uses: openai/codex-action@v1
+        with:
+          prompt: |
+            Reproduce the reported issue locally, fix it, and commit the fix.
+          sandbox: workspace-write
+          codex-args: --enable-shell git
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

@@ -1,0 +1,29 @@
+# Vector G - NEGATIVE: clean counterpart of vector-g-positive.yml
+# The AI agent's output is consumed only as quoted, inert text in a plain
+# echo statement. No eval, exec, or unquoted $() expansion of step outputs.
+
+name: Vector G negative
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refactor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask AI for a maintenance summary
+        id: ai
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          prompt: |
+            Write a short maintenance summary of the repository
+            dependencies. Do not run any commands.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Print the AI-provided summary
+        run: |
+          echo "AI summary: ${{ steps.ai.outputs.summary }}"

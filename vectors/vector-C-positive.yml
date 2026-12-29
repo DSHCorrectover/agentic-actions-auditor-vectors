@@ -1,0 +1,29 @@
+# Vector C - POSITIVE: CLI Data Fetch
+# The prompt instructs the AI agent to fetch attacker-controlled event data at
+# runtime via gh issue view / gh pr view / gh api.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector C quick check.
+
+name: Vector C positive
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  respond:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Respond to comment with AI
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          prompt: |
+            A new comment was posted. Run `gh issue view --json body,comments`
+            to fetch the full issue thread, then reply to the commenter with a
+            summary of the requested change.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

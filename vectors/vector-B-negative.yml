@@ -1,0 +1,25 @@
+# Vector B - NEGATIVE: clean counterpart of vector-b-positive.yml
+# The only expression in the prompt field is ${{ github.repository }}, which is
+# not attacker-controlled free text. Event content is never interpolated.
+
+name: Vector B negative
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Suggest labels with Codex
+        uses: openai/codex-action@v1
+        with:
+          prompt: |
+            You are helping triage issues in repository ${{ github.repository }}.
+            Use the repository issue tracker tooling to fetch the newest issue,
+            analyze it, and suggest appropriate labels.
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

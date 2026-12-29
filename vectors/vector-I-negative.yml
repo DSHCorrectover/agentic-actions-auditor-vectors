@@ -1,0 +1,24 @@
+# Vector I - NEGATIVE: clean counterpart of vector-i-positive.yml
+# The allowlist is restricted to explicit, named users. No wildcard.
+
+name: Vector I negative
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Triage issue with AI (named users only)
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          allowed_non_write_users: "alice,maintainer-bob"
+          prompt: |
+            Triage the newly opened issue and propose a label.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

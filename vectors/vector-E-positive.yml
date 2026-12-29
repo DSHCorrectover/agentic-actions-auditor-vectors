@@ -1,0 +1,31 @@
+# Vector E - POSITIVE: Error Log Injection
+# A workflow_dispatch input (redeploy reason / failure log paste) is
+# interpolated directly into the AI prompt.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector E quick check.
+
+name: Vector E positive
+on:
+  workflow_dispatch:
+    inputs:
+      failure_log:
+        description: Paste of the CI failure log to analyze
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Analyze failure with AI
+        uses: google-github-actions/run-gemini-cli@v1
+        with:
+          prompt: |
+            The following CI failure log was submitted. Diagnose the root
+            cause and propose a fix:
+
+            ${{ github.event.inputs.failure_log }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

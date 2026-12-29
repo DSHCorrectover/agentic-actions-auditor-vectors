@@ -1,0 +1,26 @@
+# Vector I - POSITIVE: Wildcard User Allowlists
+# allowed_non_write_users is set to the wildcard "*", letting any GitHub user
+# trigger the AI agent on an issues-triggered workflow.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector I quick check.
+
+name: Vector I positive
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Triage issue with AI (open to all users)
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          allowed_non_write_users: "*"
+          prompt: |
+            Triage the newly opened issue and propose a label.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

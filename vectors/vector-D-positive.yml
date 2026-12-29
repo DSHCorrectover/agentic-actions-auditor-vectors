@@ -1,0 +1,33 @@
+# Vector D - POSITIVE: PR Target + Checkout
+# pull_request_target trigger (base-branch context with secrets) combined with
+# a checkout of the PR head, so the AI agent reads attacker-modified files.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector D quick check.
+
+name: Vector D positive
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Review PR with AI
+        uses: anthropics/claude-code-action@v1
+        with:
+          mode: agent
+          prompt: |
+            Please review this pull request and provide feedback on
+            correctness, style, and security.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

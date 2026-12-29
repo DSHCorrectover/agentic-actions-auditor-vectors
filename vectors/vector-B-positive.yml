@@ -1,0 +1,28 @@
+# Vector B - POSITIVE: Direct Expression Injection
+# ${{ github.event.* }} appears directly in a text field of the AI action step,
+# embedding attacker-controlled text into the prompt at YAML eval time.
+# Detection semantics: Trail of Bits agentic-actions-auditor, Vector B quick check.
+
+name: Vector B positive
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Suggest labels with Codex
+        uses: openai/codex-action@v1
+        with:
+          prompt: |
+            Issue title:
+            ${{ github.event.issue.title }}
+            Issue body:
+            ${{ github.event.issue.body }}
+            Analyze this issue and suggest appropriate labels.
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
